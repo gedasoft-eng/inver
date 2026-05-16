@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Inversor de Texto | Espelho Digital</title>
+  <!-- Google Fonts para tipografia moderna -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (ícones gratuitos) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      /* Fundo animado com gradiente dinâmico */
+      background: linear-gradient(125deg, #0b1120, #19233c, #2a3b5c, #0f172a);
+      background-size: 400% 400%;
+      animation: gradientFlow 18s ease infinite;
+      position: relative;
+    }
+
+    /* Animação do gradiente de fundo */
+    @keyframes gradientFlow {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* Camada sutil de partículas/ruído para dar textura (opcional - elegante) */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Container principal com glassmorphism moderno */
+    .glass-card {
+      background: rgba(18, 25, 45, 0.65);
+      backdrop-filter: blur(14px);
+      border-radius: 2rem;
+      padding: 2rem 1.8rem;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.3s;
+      z-index: 2;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Animação de entrada suave */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .glass-card {
+      animation: fadeSlideUp 0.6s ease-out;
+    }
+
+    /* Cabeçalho com ícone */
+    .header {
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    .header i {
+      font-size: 2.8rem;
+      background: linear-gradient(135deg, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(115deg, #f0f9ff, #b9e0ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-top: 0.25rem;
+    }
+
+    .sub {
+      font-size: 0.85rem;
+      color: #a0b3d9;
+      text-align: center;
+      margin-top: 0.25rem;
+      font-weight: 400;
+      letter-spacing: 0.2px;
+    }
+
+    /* Campo de entrada estilizado */
+    .input-group {
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.6rem;
+      color: #e2e8ff;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: rgba(10, 20, 35, 0.6);
+      border-radius: 1.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.2s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.4);
+      background: rgba(15, 25, 45, 0.8);
+    }
+
+    .input-wrapper i {
+      padding: 0 0 0 1rem;
+      color: #7e8bb6;
+      font-size: 1.1rem;
+    }
+
+    textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 1rem 1rem 1rem 0.75rem;
+      font-family: 'Inter', monospace;
+      font-size: 1rem;
+      color: #f1f5ff;
+      resize: vertical;
+      outline: none;
+      font-weight: 450;
+      line-height: 1.4;
+    }
+
+    textarea::placeholder {
+      color: #6c7aa3;
+      font-weight: 400;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Contador de caracteres */
+    .char-counter {
+      text-align: right;
+      font-size: 0.7rem;
+      margin-top: 0.4rem;
+      color: #94a3d8;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    /* Botão principal com animação */
+    .btn-inverter {
+      width: 100%;
+      margin-top: 1.8rem;
+      background: linear-gradient(95deg, #4f46e5, #7c3aed);
+      border: none;
+      padding: 0.9rem 0;
+      border-radius: 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+      letter-spacing: 0.5px;
+    }
+
+    .btn-inverter i {
+      font-size: 1.1rem;
+      transition: transform 0.2s;
+    }
+
+    .btn-inverter:hover {
+      background: linear-gradient(95deg, #6366f1, #8b5cf6);
+      transform: scale(1.02);
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn-inverter:active {
+      transform: scale(0.98);
+    }
+
+    /* Área de resultado com animação */
+    .result-area {
+      margin-top: 2rem;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 1.2rem;
+      padding: 1rem 1.2rem;
+      border-left: 4px solid #8b5cf6;
+      transition: all 0.2s;
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #a5b4fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 0.6rem;
+    }
+
+    #resultado {
+      font-size: 1.2rem;
+      font-weight: 500;
+      word-break: break-word;
+      white-space: pre-wrap;
+      color: #f0f3ff;
+      line-height: 1.4;
+      font-family: 'Inter', monospace;
+      transition: all 0.2s;
+    }
+
+    /* placeholder quando vazio */
+    .result-placeholder {
+      opacity: 0.7;
+      font-style: italic;
+      font-weight: 400;
+      color: #9aa8d4;
+    }
+
+    /* Botão copiar (aparece quando há resultado) */
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      border-radius: 2rem;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #cddcff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      margin-top: 0.7rem;
+      transition: 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: rgba(139, 92, 246, 0.3);
+      color: white;
+      border-color: #a78bfa;
+    }
+
+    .copy-btn i {
+      font-size: 0.75rem;
+    }
+
+    /* animação de "pulse" para o resultado ao inverter */
+    @keyframes gentlePop {
+      0% {
+        opacity: 0.7;
+        transform: scale(0.97);
+      }
+      80% {
+        transform: scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .pop-effect {
+      animation: gentlePop 0.28s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+    }
+
+    /* mensagem de erro ou vazio */
+    .error-msg {
+      color: #f87171;
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* responsividade */
+    @media (max-width: 480px) {
+      .glass-card {
+        padding: 1.5rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+      textarea {
+        font-size: 0.9rem;
+      }
+      #resultado {
+        font-size: 1rem;
+      }
+    }
+
+    /* foco acessível */
+    button:focus-visible, textarea:focus-visible {
+      outline: 2px solid #a78bfa;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="glass-card">
+  <div class="header">
+    <i class="fas fa-arrow-right-arrow-left"></i>
+    <h1>Texto Espelho</h1>
+    <div class="sub">Inversão instantânea · efeito reverso</div>
+  </div>
+
+  <div class="input-group">
+    <label><i class="fas fa-pen-alt" style="margin-right: 6px;"></i> Sua frase ou palavra</label>
+    <div class="input-wrapper">
+      <i class="fas fa-text-height"></i>
+      <textarea id="texto" rows="3" placeholder="Ex: JavaScript incrível ✨" maxlength="500"></textarea>
+    </div>
+    <div class="char-counter">
+      <span id="charCount">0</span> / 500 caracteres
+    </div>
+  </div>
+
+  <button class="btn-inverter" id="inverterBtn">
+    <i class="fas fa-exchange-alt"></i> Inverter agora
+  </button>
+
+  <div class="result-area">
+    <div class="result-label">
+      <i class="fas fa-mirror"></i> TEXTO INVERTIDO
+    </div>
+    <div id="resultado">
+      <span class="result-placeholder">⚡ Nada por aqui... Digite algo e inverta</span>
+    </div>
+    <div id="copySection" style="display: none;">
+      <div class="copy-btn" id="copyBtn">
+        <i class="far fa-copy"></i> Copiar resultado
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // DOM elements
+    const textarea = document.getElementById('texto');
+    const inverterBtn = document.getElementById('inverterBtn');
+    const resultadoDiv = document.getElementById('resultado');
+    const charCountSpan = document.getElementById('charCount');
+    const copySection = document.getElementById('copySection');
+    const copyBtn = document.getElementById('copyBtn');
+
+    // Função para atualizar contador de caracteres
+    function updateCharCount() {
+      const length = textarea.value.length;
+      charCountSpan.textContent = length;
+    }
+
+    // função principal de inversão com animação e tratamento
+    function inverterTextoComAnimacao() {
+      let textoOriginal = textarea.value;
+
+      // Se o campo estiver vazio (ou só espaços), mostra mensagem amigável
+      if (!textoOriginal || textoOriginal.trim() === "") {
+        resultadoDiv.innerHTML = `<span class="result-placeholder"><i class="fas fa-ban" style="margin-right: 6px;"></i> Digite algo no campo acima para inverter</span>`;
+        copySection.style.display = 'none';
+        // Adiciona classe de animação sutil mesmo no erro
+        resultadoDiv.classList.add('pop-effect');
+        setTimeout(() => resultadoDiv.classList.remove('pop-effect'), 300);
+        return;
+      }
+
+      // Processo de inversão (mantém quebras de linha e espaços adequadamente)
+      // reverse() funciona em arrays, mantendo caracteres especiais e emojis corretamente? 
+      // Para strings com emojis complexos, split('') pode quebrar alguns, mas é aceitável para este demo.
+      // Melhor abordagem: Array.from() para respeitar caracteres UTF-16 compostos.
+      let invertido = Array.from(textoOriginal).reverse().join('');
+
+      // Exibe resultado com um toque visual
+      resultadoDiv.innerHTML = `<span style="font-weight: 500;">${escapeHtml(invertido)}</span>`;
+      
+      // Mostra seção de copiar
+      copySection.style.display = 'block';
+      
+      // Adiciona animação de "pop"
+      resultadoDiv.classList.add('pop-effect');
+      setTimeout(() => resultadoDiv.classList.remove('pop-effect'), 300);
+
+      // Pequeno feedback tátil (vibração se suportado)
+      if (navigator.vibrate) {
+        navigator.vibrate(20);
+      }
+    }
+
+    // Função auxiliar para escapar HTML (segurança)
+    function escapeHtml(str) {
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+        return c; // preserva emojis
+      });
+    }
+
+    // Copiar texto do resultado para área de transferência
+    function copiarResultado() {
+      // Obtém o texto puro do resultado (sem tags HTML)
+      let textToCopy = '';
+      const resultadoElement = document.getElementById('resultado');
+      // verifica se há placeholder ou texto normal
+      if (resultadoElement.innerText && !resultadoElement.innerText.includes('Nada por aqui') && !resultadoElement.innerText.includes('Digite algo')) {
+        textToCopy = resultadoElement.innerText.trim();
+      } else {
+        // se existir um span com texto invertido real
+        const rawText = resultadoElement.textContent;
+        if (rawText && !rawText.includes('Nada por aqui') && !rawText.includes('Digite algo')) {
+          textToCopy = rawText;
+        } else {
+          // caso não haja resultado válido
+          mostrarNotificacaoTemporaria('Nada para copiar ainda', '#f97316');
+          return;
+        }
+      }
+
+      if (!textToCopy || textToCopy === '' || textToCopy.includes('Digite algo')) {
+        mostrarNotificacaoTemporaria('✨ Inverta um texto primeiro', '#f97316');
+        return;
+      }
+
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        // feedback visual no botão copiar
+        const originalIcon = copyBtn.innerHTML;
+        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copiado!';
+        setTimeout(() => {
+          copyBtn.innerHTML = originalIcon;
+        }, 1500);
+        mostrarNotificacaoTemporaria('Texto copiado! 📋', '#10b981');
+      }).catch(err => {
+        console.warn('Erro ao copiar: ', err);
+        mostrarNotificacaoTemporaria('Não foi possível copiar', '#ef4444');
+      });
+    }
+
+    // notificação flutuante suave (sem biblioteca extra)
+    let notifTimeout = null;
+    function mostrarNotificacaoTemporaria(mensagem, cor = '#4f46e5') {
+      // Remove notificação anterior se existir
+      const oldNotif = document.querySelector('.floating-toast');
+      if (oldNotif) oldNotif.remove();
+      if (notifTimeout) clearTimeout(notifTimeout);
+
+      const toast = document.createElement('div');
+      toast.className = 'floating-toast';
+      toast.innerHTML = `<i class="fas fa-info-circle" style="margin-right: 8px;"></i> ${mensagem}`;
+      toast.style.position = 'fixed';
+      toast.style.bottom = '25px';
+      toast.style.left = '50%';
+      toast.style.transform = 'translateX(-50%)';
+      toast.style.backgroundColor = cor;
+      toast.style.color = 'white';
+      toast.style.padding = '0.7rem 1.3rem';
+      toast.style.borderRadius = '40px';
+      toast.style.fontSize = '0.85rem';
+      toast.style.fontWeight = '500';
+      toast.style.fontFamily = "'Inter', sans-serif";
+      toast.style.backdropFilter = 'blur(8px)';
+      toast.style.background = cor + 'e6';
+      toast.style.boxShadow = '0 6px 18px rgba(0,0,0,0.2)';
+      toast.style.zIndex = '999';
+      toast.style.border = '1px solid rgba(255,255,255,0.3)';
+      toast.style.letterSpacing = '0.3px';
+      toast.style.whiteSpace = 'nowrap';
+      toast.style.pointerEvents = 'none';
+      document.body.appendChild(toast);
+
+      notifTimeout = setTimeout(() => {
+        if (toast) toast.style.opacity = '0';
+        setTimeout(() => {
+          if (toast && toast.parentNode) toast.remove();
+        }, 300);
+      }, 2000);
+    }
+
+    // evento para inverter com tecla Enter (Ctrl+Enter ou somente Enter? Para acessibilidade, Enter no textarea não deve acionar por padrão)
+    // Aqui vamos permitir Ctrl+Enter para inverter, melhor prática.
+    function handleKeyPress(e) {
+      // Ctrl + Enter (ou Cmd + Enter no Mac) aciona o botão inverter
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        inverterTextoComAnimacao();
+      }
+    }
+
+    // Atualiza contador enquanto digita e limpa resultado automático? 
+    // Decisão profissional: se o usuário apagar todo o texto, podemos limpar o resultado, mas é opcional.
+    // Vamos limpar a área de resultado se o campo ficar completamente vazio (melhor UX)
+    function onTextChange() {
+      updateCharCount();
+      // Se o campo estiver vazio, reseta o resultado visualmente de forma elegante
+      if (textarea.value.trim() === '' && textarea.value.length === 0) {
+        resultadoDiv.innerHTML = `<span class="result-placeholder">⚡ Nada por aqui... Digite algo e inverta</span>`;
+        copySection.style.display = 'none';
+      } else if (textarea.value === '') {
+        // para caso só tenha espaços
+        resultadoDiv.innerHTML = `<span class="result-placeholder">⚡ Nada por aqui... Digite algo e inverta</span>`;
+        copySection.style.display = 'none';
+      }
+    }
+
+    // Event listeners
+    textarea.addEventListener('input', onTextChange);
+    inverterBtn.addEventListener('click', inverterTextoComAnimacao);
+    copyBtn.addEventListener('click', copiarResultado);
+    textarea.addEventListener('keydown', handleKeyPress);
+
+    // Inicializar contador
+    updateCharCount();
+
+    // Pré carregar exemplo legal ? não obrigatório, mas profissional dá dica:
+    // Adicionar um placeholder dinâmico sutil não interfere, mas pode ser legal uma frase exemplo? O placeholder já existe.
+    // Se quiser mostrar um exemplo rápido ao clicar em algum ícone, mas manter clean.
+
+    // Pequeno detalhe: ao inverter, se resultado estiver vazio, não mostra copiar
+    // também tratar caso o texto invertido seja muito grande (sem problemas)
+  })();
+</script>
+</body>
+</html>
